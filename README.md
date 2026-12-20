@@ -43,7 +43,7 @@ repkg-studio/
 - [Flutter SDK](https://flutter.dev/)（Dart SDK `^3.11.0`）
 - [Rust Toolchain](https://rustup.rs/)（`cargo` / `rustc`）
 - Windows：PowerShell 7 + Visual Studio 2022（C++ 桌面开发工作负载）
-- Linux：`clang` `cmake` `ninja-build` `pkg-config` `libgtk-3-dev`
+- Linux：`clang` `cmake` `ninja-build` `pkg-config` `libgtk-3-dev` `libnotify-dev`
 - macOS：Xcode + CocoaPods
 
 ### 常用命令

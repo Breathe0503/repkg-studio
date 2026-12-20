@@ -1,4 +1,3 @@
-import 'package:custom_sliding_segmented_control/custom_sliding_segmented_control.dart';
 import 'package:flutter/material.dart';
 import 'package:repkg_studio/config/custom_theme.dart';
 
@@ -16,25 +15,58 @@ class SlidingSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    ThemeData theme = Theme.of(context);
-    return CustomSlidingSegmentedControl<int>(
-      height: 32,
-      initialValue: initialValue + 1,
-      children: children,
-      customSegmentSettings: CustomSegmentSettings(
-        mouseCursor: SystemMouseCursors.click,
-      ),
+    final theme = Theme.of(context);
+    final segTheme = theme.extension<SlidingSegmentedTheme>();
+    final bgColor =
+        segTheme?.backgroundColor ?? theme.colorScheme.surfaceContainerHighest;
+    final thumbColor =
+        segTheme?.foregroundColor ?? theme.colorScheme.surface;
+    final selectedKey = initialValue + 1;
+
+    return Container(
+      height: 34,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: theme.extension<SlidingSegmentedTheme>()!.backgroundColor,
+        color: bgColor,
         borderRadius: BorderRadius.circular(8),
       ),
-      thumbDecoration: BoxDecoration(
-        color: theme.extension<SlidingSegmentedTheme>()!.foregroundColor,
-        borderRadius: BorderRadius.circular(6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: children.entries.map((entry) {
+          final isSelected = entry.key == selectedKey;
+          return MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                if (!isSelected) {
+                  onValueChanged(entry.key);
+                }
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isSelected ? thumbColor : Colors.transparent,
+                  borderRadius: BorderRadius.circular(6),
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 3,
+                            offset: const Offset(0, 1),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: entry.value,
+              ),
+            ),
+          );
+        }).toList(),
       ),
-      duration: Duration(milliseconds: 300),
-      curve: Curves.easeInToLinear,
-      onValueChanged: onValueChanged,
     );
   }
 }
