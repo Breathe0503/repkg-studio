@@ -1,18 +1,29 @@
 # RePKG Studio
 
-Wallpaper Engine 壁纸解包与可视化提取工具套件（Monorepo），将命令行核心 **[RePKG](repkg/)** 与桌面图形界面 **[WeRePKG](we_repkg/)** 合并统一维护与构建。
+Wallpaper Engine 壁纸浏览、筛选与解包提取桌面工具。基于 Flutter 构建界面，并在 `we_repkg/rust` 中使用纯 Rust 重构整合了 RePKG 核心引擎（通过 `flutter_rust_bridge` 直接调用），无需外部 `RePKG.exe` 或 `.NET` 运行时即可开箱即用。
+
+## 核心特性
+
+- **内置纯 Rust RePKG 引擎**：原生解析 PKG 与 TEX（V1–V4），支持 LZ4 解压、DXT1/DXT3/DXT5 纹理块解码、R8/RG88/RGBA8888 转 PNG、GIF 动画帧裁剪旋转编码以及 MP4 视频纹理透传
+- **零外部运行时依赖**：不再需要单独下载 `RePKG.exe` 或安装 `.NET Framework` / `.NET Runtime`
+- **完整壁纸管理体验**：自动识别 Wallpaper Engine 创意工坊壁纸、多维度筛选搜索、批量提取为图片/视频或还原为 Wallpaper Engine 项目、批量移入回收站与透明 PNG 清理
 
 ## 目录结构
 
 ```text
 repkg-studio/
-├── repkg/                     # C# (.NET Framework 4.7.2) 命令行核心：PKG 解包与 TEX 转换
-├── we_repkg/                  # Flutter + Rust 桌面端 GUI：壁纸浏览、筛选与批量提取
+├── we_repkg/                      # Flutter + Rust 桌面端应用
+│   ├── lib/                       # Flutter UI 与业务逻辑
+│   ├── rust/
+│   │   └── src/
+│   │       ├── repkg/             # 纯 Rust RePKG 核心引擎（PKG/TEX/DXT/LZ4/PNG/GIF/MP4）
+│   │       └── api/               # flutter_rust_bridge 导出接口
+│   └── README.md                  # 应用使用说明（含界面动图）
 ├── scripts/
-│   └── build-windows.ps1      # Windows 一键编译与合并打包脚本
+│   └── build-windows.ps1          # Windows 一键编译与压缩打包脚本
 └── .github/
     └── workflows/
-        └── build.yml          # GitHub Actions 自动构建与 Release 发布
+        └── build.yml              # GitHub Actions 自动测试、构建与 Release 发布
 ```
 
 ## 快速构建（Windows）
@@ -20,7 +31,6 @@ repkg-studio/
 ### 环境要求
 
 - PowerShell 7 (`pwsh`)
-- [.NET SDK](https://dotnet.microsoft.com/)（支持构建 `net472` / Windows 桌面开发组件）
 - [Flutter SDK](https://flutter.dev/)（Dart SDK `^3.11.0`）
 - [Rust Toolchain](https://rustup.rs/)（`cargo` / `rustc`）
 - Visual Studio 2022（使用 C++ 的桌面开发工作负载）
@@ -33,27 +43,31 @@ repkg-studio/
 pwsh -File scripts/build-windows.ps1
 ```
 
-脚本会自动完成以下流程：
+产物输出位置：
+- 解压目录：`dist/repkg-studio-windows-x64/`
+- 发布压缩包：`dist/repkg-studio-windows-x64.zip`
 
-1. Release 编译 `repkg/RePKG/RePKG.csproj`
-2. Release 编译 `we_repkg` Windows 桌面端（含 Rust 原生库）
-3. 将 `RePKG.exe` 及其运行依赖合并复制到 `we_repkg` 输出目录，生成开箱即用的整合包
-4. 输出目录：`dist/repkg-studio-windows-x64/` 与压缩包 `dist/repkg-studio-windows-x64.zip`
-
-如需跳过压缩包生成：
+本地调试构建（跳过 ZIP 压缩）：
 
 ```powershell
-pwsh -File scripts/build-windows.ps1 -SkipZip
+pwsh -File scripts/build-windows.ps1 -Configuration Debug -SkipZip
 ```
 
-## 子项目独立开发
+### 本地开发与测试
 
-- **RePKG (CLI)**：详见 [repkg/README.md](repkg/README.md)
-- **WeRePKG (GUI)**：详见 [we_repkg/README.md](we_repkg/README.md)（英文版：[we_repkg/README-EN.md](we_repkg/README-EN.md)）
+```powershell
+# 运行 Rust RePKG 引擎单元测试
+cargo test --manifest-path we_repkg/rust/Cargo.toml
+
+# 如修改了 we_repkg/rust/src/api/ 中的接口，重新生成 FRB 绑定
+cd we_repkg
+flutter_rust_bridge_codegen generate
+
+# 启动 Flutter Windows 热重载调试
+flutter run -d windows
+```
 
 ## 开源协议与致谢
 
-本仓库包含两个子项目，各自遵循原有协议：
-
-- `repkg/`：基于 [notscuffed/repkg](https://github.com/notscuffed/repkg)，采用 [MIT License](repkg/LICENSE)
-- `we_repkg/`：基于 [ilgnefz/we_repkg](https://github.com/ilgnefz/we_repkg)，采用 GPL-2.0 License
+- 界面与业务框架基于 [ilgnefz/we_repkg](https://github.com/ilgnefz/we_repkg)（GPL-2.0 License）
+- PKG/TEX 格式规范与解包算法参考 [notscuffed/repkg](https://github.com/notscuffed/repkg)（MIT License）

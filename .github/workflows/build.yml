@@ -19,13 +19,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Rust RePKG unit tests
+        run: cargo test --manifest-path rust/Cargo.toml
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -33,7 +31,7 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Build RePKG + WeRePKG bundle
+      - name: Build WeRePKG Windows bundle (with built-in Rust RePKG engine)
         shell: pwsh
         run: pwsh -File scripts/build-windows.ps1 -Configuration Release
 

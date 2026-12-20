@@ -1,15 +1,29 @@
-# Monorepo build outputs
+# Build & bundle outputs
 dist/
 out/
+build/
+coverage/
+rust/target/
+
+# Flutter / Dart / Pub
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+**/doc/api/
+app.*.symbols
+app.*.map.json
 
 # OS & IDE
 .DS_Store
 Thumbs.db
 .vs/
 .idea/
+*.iml
+*.ipr
+*.iws
 *.user
 *.suo
 *.log
-
-# Rust build artifacts
-we_repkg/rust/target/
+*.swp
