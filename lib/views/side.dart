@@ -8,6 +8,7 @@ import 'package:repkg_studio/config/custom_theme.dart';
 import 'package:repkg_studio/constants/i10n.dart';
 import 'package:repkg_studio/cores/base.dart';
 import 'package:repkg_studio/cores/extract.dart';
+import 'package:repkg_studio/features/workbench/workbench_provider.dart';
 import 'package:repkg_studio/models/wallpaper.dart';
 import 'package:repkg_studio/provider/wallpaper.dart';
 import 'package:repkg_studio/utils/tool.dart';
@@ -101,6 +102,13 @@ class SideView extends ConsumerWidget {
                     CustomBtn(
                       onPressed: () => extractProject(ref, [wallpaper]),
                       label: tr(AppI10n.homeExtractForProject),
+                    ),
+                  if (wallpaper.target.toLowerCase().endsWith('.pkg'))
+                    CustomBtn(
+                      onPressed: () => ref
+                          .read(workbenchProvider.notifier)
+                          .openInInspector(wallpaper.target),
+                      label: '在纹理浏览器中预览',
                     ),
                   if (wallpaper.type == 'video')
                     CustomBtn(
