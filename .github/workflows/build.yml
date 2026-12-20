@@ -1,4 +1,4 @@
-name: Build Windows Bundle
+name: Build Desktop Bundles
 
 on:
   push:
@@ -12,8 +12,35 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  rust-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Rust core unit tests
+        run: cargo test --manifest-path rust/Cargo.toml
+
+  build-desktop:
+    needs: rust-test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+            artifact: repkg-studio-windows-x64.zip
+          - os: ubuntu-latest
+            platform: linux
+            artifact: repkg-studio-linux-x64.tar.gz
+          - os: macos-latest
+            platform: macos
+            artifact: repkg-studio-macos.zip
+
+    runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout repository
@@ -22,29 +49,49 @@ jobs:
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Run Rust RePKG unit tests
-        run: cargo test --manifest-path rust/Cargo.toml
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
           cache: true
 
-      - name: Build WeRePKG Windows bundle (with built-in Rust RePKG engine)
+      - name: Install Linux desktop dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+
+      - name: Build Windows bundle
+        if: matrix.platform == 'windows'
         shell: pwsh
         run: pwsh -File scripts/build-windows.ps1 -Configuration Release
 
-      - name: Upload Windows artifact
+      - name: Build Linux bundle
+        if: matrix.platform == 'linux'
+        run: |
+          flutter pub get
+          flutter build linux --release
+          mkdir -p dist
+          tar -czf dist/${{ matrix.artifact }} -C build/linux/x64/release/bundle .
+
+      - name: Build macOS bundle
+        if: matrix.platform == 'macos'
+        run: |
+          flutter pub get
+          flutter build macos --release
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/repkg_studio.app dist/${{ matrix.artifact }}
+
+      - name: Upload desktop artifact
         uses: actions/upload-artifact@v4
         with:
-          name: repkg-studio-windows-x64
-          path: dist/repkg-studio-windows-x64.zip
+          name: repkg-studio-${{ matrix.platform }}
+          path: dist/${{ matrix.artifact }}
           if-no-files-found: error
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/repkg-studio-windows-x64.zip
+          files: dist/${{ matrix.artifact }}
           generate_release_notes: true
