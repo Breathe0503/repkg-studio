@@ -1,6 +1,6 @@
 # RePKG Studio
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 跨平台 Wallpaper Engine 壁纸浏览、纹理检查与批量解包提取工作台（Windows / Linux / macOS）。基于 Flutter 构建现代工作台界面，内置纯 Rust 编写的 RePKG 核心引擎、并行壁纸扫描器与跨平台 Steam 探测模块（通过 `flutter_rust_bridge` 直接调用），无需外部 `RePKG.exe` 或 `.NET` 运行时即可开箱即用。
 
